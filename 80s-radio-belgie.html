@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🇧🇪 80s RADIO BELGIË — Live</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --surface: #14161c;
+            --surface-2: #1c1f28;
+            --border: rgba(255,255,255,0.08);
+            --text: #f0f2f5;
+            --muted: #8b93a7;
+            --accent: #ff6b35;
+            --accent-2: #ffb347;
+            --glow: rgba(255, 107, 53, 0.35);
+            --success: #3dd68c;
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255,107,53,0.12), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 0%, rgba(255,179,71,0.06), transparent);
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+            background: rgba(11,12,16,0.85);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: grid;
+            place-items: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 20px var(--glow);
+        }
+
+        .brand h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand p {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        /* Player bar */
+        .player-bar {
+            max-width: 1200px;
+            margin: 24px auto 0;
+            padding: 0 20px;
+        }
+
+        .player-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+        }
+
+        .player-visual {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2a2d38, #1a1c24);
+            display: grid;
+            place-items: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-visual.playing::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,107,53,0.3), rgba(255,179,71,0.2));
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .player-info {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .player-info .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 2px;
+        }
+
+        #now-playing {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        #now-genre {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        audio {
+            width: 100%;
+            max-width: 320px;
+            height: 36px;
+            border-radius: 8px;
+        }
+
+        audio::-webkit-media-controls-panel {
+            background: var(--surface-2);
+        }
+
+        /* Search + filters */
+        .controls {
+            max-width: 1200px;
+            margin: 28px auto 0;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 14px 18px 14px 46px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-wrap input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--glow);
+        }
+
+        .search-wrap input::placeholder { color: var(--muted); }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            border-color: rgba(255,107,53,0.4);
+            color: var(--text);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--accent), #e55a2b);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 16px var(--glow);
+        }
+
+        /* Sections */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 20px 80px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 650;
+            letter-spacing: -0.02em;
+        }
+
+        .section-header .count {
+            font-size: 0.75rem;
+            color: var(--muted);
+            background: var(--surface-2);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .stations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+        }
+
+        .station-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: transform 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .station-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255,107,53,0.45);
+            background: var(--surface-2);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+
+        .station-card.active {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(255,107,53,0.12), rgba(255,179,71,0.06));
+            box-shadow: 0 0 0 1px var(--accent), 0 8px 28px var(--glow);
+        }
+
+        .station-card.active .play-btn {
+            background: var(--success);
+        }
+
+        .station-logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+
+        .station-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .station-info h3 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .station-info p {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .play-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            transition: background 0.2s, transform 0.15s;
+        }
+
+        .play-btn:hover {
+            background: #e55a2b;
+            transform: scale(1.08);
+        }
+
+        /* Empty state */
+        .empty {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--muted);
+            display: none;
+        }
+
+        .empty.show { display: block; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 32px 20px 48px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        footer p + p { margin-top: 6px; }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .brand h1 { font-size: 1.15rem; }
+            .player-card { padding: 14px; }
+            .stations-grid { grid-template-columns: 1fr; }
+            audio { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">📻</div>
+                <div>
+                    <h1>80s RADIO BELGIË</h1>
+                    <p>Live Belgische zenders · 80s focus</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="player-bar">
+        <div class="player-card">
+            <div class="player-visual" id="player-visual">🎵</div>
+            <div class="player-info">
+                <div class="label">Nu aan het luisteren</div>
+                <div id="now-playing">Kies een zender</div>
+                <div id="now-genre"></div>
+            </div>
+            <audio id="radio-player" controls preload="none"></audio>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="search" id="search" placeholder="Zoek een zender of genre..." autocomplete="off">
+        </div>
+        <div class="tabs" id="tabs">
+            <button class="tab active" data-cat="all">Alle</button>
+            <button class="tab" data-cat="80s">80s &amp; Retro</button>
+            <button class="tab" data-cat="vlaams">Vlaams</button>
+            <button class="tab" data-cat="waals">Waals / RTBF</button>
+            <button class="tab" data-cat="rock">Rock &amp; Alternatief</button>
+            <button class="tab" data-cat="hits">Hits &amp; Pop</button>
+        </div>
+    </div>
+
+    <main>
+        <div class="empty" id="empty">Geen zenders gevonden. Probeer een andere zoekterm.</div>
+
+        <section class="section" data-section="80s">
+            <div class="section-header">
+                <h2>🔥 80s, 90s &amp; Retro</h2>
+                <span class="count" id="count-80s">0</span>
+            </div>
+            <div class="stations-grid" id="grid-80s"></div>
+        </section>
+
+        <section class="section" data-section="vlaams">
+            <div class="section-header">
+                <h2>🇧🇪 Vlaamse zenders</h2>
+                <span class="count" id="count-vlaams">0</span>
+            </div>
+            <div class="stations-grid" id="grid-vlaams"></div>
+        </section>
+
+        <section class="section" data-section="waals">
+            <div class="section-header">
+                <h2>🇧🇪 Waalse zenders (RTBF)</h2>
+                <span class="count" id="count-waals">0</span>
+            </div>
+            <div class="stations-grid" id="grid-waals"></div>
+        </section>
+
+        <section class="section" data-section="rock">
+            <div class="section-header">
+                <h2>🎸 Rock &amp; Alternatief</h2>
+                <span class="count" id="count-rock">0</span>
+            </div>
+            <div class="stations-grid" id="grid-rock"></div>
+        </section>
+
+        <section class="section" data-section="hits">
+            <div class="section-header">
+                <h2>💥 Hits &amp; Pop</h2>
+                <span class="count" id="count-hits">0</span>
+            </div>
+            <div class="stations-grid" id="grid-hits"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Streams afkomstig van officiële bronnen (VRT, RTBF, DPG Media, Nostalgie, …).</p>
+        <p>Gemaakt met ❤️ voor Belgische radioliefhebbers</p>
+    </footer>
+
+    <script>
+        const stations = [
+            // —— 80s & Retro ——
+            { name: "Joe 80s & 90s", genre: "Hits 80s & 90s", url: "https://streams.radio.dpgmedia.cloud/redirect/joe_80s_90s/mp3", cat: ["80s", "hits"], color: "#1e90ff" },
+            { name: "Nostalgie", genre: "Gouwe Ouwe 70-90", url: "https://stream.rcs.revma.com/5gd04cwptg0uv", cat: ["80s", "vlaams"], color: "#e63946" },
+            { name: "Nostalgie 80", genre: "Pure 80s Hits", url: "https://stream.rcs.revma.com/e4xgg233ehuvv", cat: ["80s"], color: "#c1121f" },
+            { name: "Nostalgie 90", genre: "Pure 90s Hits", url: "https://stream.rcs.revma.com/wq4dq533ehuvv", cat: ["80s"], color: "#9b2226" },
+            { name: "Nostalgie 70", genre: "Pure 70s Hits", url: "https://stream.rcs.revma.com/w79ekz33ehuvv", cat: ["80s"], color: "#ae2012" },
+            { name: "Nostalgie+", genre: "Extra Classics", url: "https://stream.rcs.revma.com/s9mkgtsqtg0uv", cat: ["80s"], color: "#bb3e03" },
+            { name: "Classic 21 80's Hits", genre: "Pop & Rock 80s", url: "https://radio.rtbf.be/c21-80s/mp3-128/me", cat: ["80s", "waals"], color: "#f77f00" },
+            { name: "Classic 21 80's New Wave", genre: "New Wave 80s", url: "https://radio.rtbf.be/c21-80nw/mp3-128/me", cat: ["80s", "waals"], color: "#fcbf49" },
+            { name: "Classic 21 90's", genre: "Hits 90s", url: "https://radio.rtbf.be/c21-90s/mp3-128/me", cat: ["80s", "waals"], color: "#e9c46a" },
+            { name: "Classic 21 70's", genre: "Rock 70s", url: "https://radio.rtbf.be/c21-70s/mp3-128/me", cat: ["80s", "waals"], color: "#f4a261" },
+            { name: "Classic 21 60's", genre: "Hits 60s", url: "https://radio.rtbf.be/c21-60s/mp3-128/me", cat: ["80s", "waals"], color: "#e76f51" },
+            { name: "Q Allstars", genre: "Grote Hits 80s-00s", url: "https://icecast-qmusicbe-cdp.triple-it.nl/q-allstars.mp3", cat: ["80s", "hits"], color: "#e63946" },
+            { name: "Q Foute Radio", genre: "Guilty Pleasures", url: "https://icecast-qmusicbe-cdp.triple-it.nl/q-foute-radio.mp3", cat: ["80s", "hits"], color: "#d62828" },
+            { name: "StuBru De Tijdloze", genre: "Tijdloze Classics", url: "https://icecast.vrtcdn.be/stubru_tijdloze-high.mp3", cat: ["80s", "rock"], color: "#2a9d8f" },
+            { name: "StuBru De Jaren Nul", genre: "Hits 2000-2009", url: "https://icecast.vrtcdn.be/stubru_dejarennul-high.mp3", cat: ["80s", "rock"], color: "#264653" },
+
+            // —— Vlaams ——
+            { name: "Radio 1", genre: "Nieuws & Actueel", url: "https://icecast.vrtcdn.be/radio1-high.mp3", cat: ["vlaams"], color: "#e63946" },
+            { name: "Radio 2 West-Vlaanderen", genre: "Pop & Regionaal", url: "https://icecast.vrtcdn.be/ra2wvl-high.mp3", cat: ["vlaams"], color: "#f77f00" },
+            { name: "Radio 2 Oost-Vlaanderen", genre: "Pop & Regionaal", url: "https://icecast.vrtcdn.be/ra2ovl-high.mp3", cat: ["vlaams"], color: "#fcbf49" },
+            { name: "Radio 2 Antwerpen", genre: "Pop & Regionaal", url: "https://icecast.vrtcdn.be/ra2ant-high.mp3", cat: ["vlaams"], color: "#eae2b7" },
+            { name: "Studio Brussel", genre: "Alternatief & Rock", url: "https://icecast.vrtcdn.be/stubru-high.mp3", cat: ["vlaams", "rock"], color: "#2a9d8f" },
+            { name: "MNM", genre: "Hits & Pop", url: "https://icecast.vrtcdn.be/mnm-high.mp3", cat: ["vlaams", "hits"], color: "#e76f51" },
+            { name: "MNM Hits", genre: "Top Hits Non-stop", url: "https://icecast.vrtcdn.be/mnm_hits-high.mp3", cat: ["vlaams", "hits"], color: "#f4a261" },
+            { name: "Klara", genre: "Klassiek & Cultuur", url: "https://icecast.vrtcdn.be/klara-high.mp3", cat: ["vlaams"], color: "#264653" },
+            { name: "Qmusic", genre: "Hits & Pop", url: "https://icecast-qmusicbe-cdp.triple-it.nl/qmusic.mp3", cat: ["vlaams", "hits"], color: "#e63946" },
+            { name: "Joe", genre: "Hits & Classics", url: "https://streams.radio.dpgmedia.cloud/redirect/joe_fm/mp3", cat: ["vlaams", "hits"], color: "#1e90ff" },
+            { name: "Joe Easy", genre: "Smooth & Easy", url: "https://streams.radio.dpgmedia.cloud/redirect/joe_easy/mp3", cat: ["vlaams"], color: "#457b9d" },
+            { name: "Willy", genre: "Rock & Classics", url: "https://streams.radio.dpgmedia.cloud/redirect/willy_be/mp3", cat: ["vlaams", "rock"], color: "#6a4c93" },
+            { name: "Willy Class X", genre: "Classic Rock Non-stop", url: "https://streams.radio.dpgmedia.cloud/redirect/willy_be_class_x/mp3", cat: ["vlaams", "rock"], color: "#5a3d7a" },
+            { name: "NRJ België", genre: "Dance & Hits", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/NRJBELGIE.mp3", cat: ["vlaams", "hits"], color: "#e63946" },
+            { name: "Ketnet Hits", genre: "Kids Hits", url: "https://icecast.vrtcdn.be/ketnetradio-high.mp3", cat: ["vlaams"], color: "#00b4d8" },
+
+            // —— Waals / RTBF ——
+            { name: "La Première", genre: "Algemeen & Nieuws", url: "https://radio.rtbf.be/lapremiere/mp3-160/me", cat: ["waals"], color: "#e63946" },
+            { name: "Classic 21", genre: "Rock & Pop", url: "https://radio.rtbf.be/c21/mp3-160/me", cat: ["waals", "rock"], color: "#f77f00" },
+            { name: "Tipik", genre: "Pop & Jongeren", url: "https://radio.rtbf.be/tipik/mp3-160/me", cat: ["waals", "hits"], color: "#2a9d8f" },
+            { name: "Tarmac", genre: "Urban & Hip-Hop", url: "https://radio.rtbf.be/tarmac/mp3-160/me", cat: ["waals"], color: "#264653" },
+            { name: "Vivacité Bruxelles", genre: "Regionaal", url: "https://radio.rtbf.be/viva-bxl/mp3-160/me", cat: ["waals"], color: "#e9c46a" },
+            { name: "Vivacité Liège", genre: "Regionaal", url: "https://radio.rtbf.be/viva-lg/mp3-160/me", cat: ["waals"], color: "#f4a261" },
+            { name: "Vivacité Namur", genre: "Regionaal", url: "https://radio.rtbf.be/viva-na/mp3-160/me", cat: ["waals"], color: "#e76f51" },
+            { name: "Musiq3", genre: "Klassiek", url: "https://radio.rtbf.be/musiq3/mp3-320/me", cat: ["waals"], color: "#457b9d" },
+            { name: "Classic 21 Metal", genre: "Metal & Hard Rock", url: "https://radio.rtbf.be/c21-metal/mp3-128/me", cat: ["waals", "rock"], color: "#212529" },
+            { name: "Classic 21 Blues", genre: "Blues", url: "https://radio.rtbf.be/c21-blues/mp3-128/me", cat: ["waals", "rock"], color: "#495057" },
+            { name: "Classic 21 Soulpower", genre: "Soul & Funk", url: "https://radio.rtbf.be/c21-soul/mp3-128/me", cat: ["waals"], color: "#6c757d" },
+            { name: "Classic 21 Route 66", genre: "Americana & Road", url: "https://radio.rtbf.be/c21-route66/mp3-128/me", cat: ["waals", "rock"], color: "#adb5bd" },
+            { name: "Classic 21 Underground", genre: "Underground Rock", url: "https://radio.rtbf.be/c21-under/mp3-128/me", cat: ["waals", "rock"], color: "#343a40" },
+            { name: "Classic 21 Noir Jaune Rock", genre: "Belgische Rock", url: "https://radio.rtbf.be/c21-njr/mp3-128/me", cat: ["waals", "rock"], color: "#ffd60a" },
+            { name: "Radio Contact", genre: "Feel Good Hits", url: "https://radiocontact.ice.infomaniak.ch/radiocontact-mp3-192.mp3", cat: ["waals", "hits"], color: "#0077b6" },
+
+            // —— Extra hits / dance ——
+            { name: "One World Radio", genre: "Tomorrowland · Dance", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/OWR_INTERNATIONAL.mp3", cat: ["hits"], color: "#7b2cbf" },
+        ];
+
+        const player = document.getElementById('radio-player');
+        const nowPlaying = document.getElementById('now-playing');
+        const nowGenre = document.getElementById('now-genre');
+        const playerVisual = document.getElementById('player-visual');
+        const searchInput = document.getElementById('search');
+        const emptyEl = document.getElementById('empty');
+        let currentCard = null;
+        let activeCat = 'all';
+        let searchTerm = '';
+
+        function initials(name) {
+            return name.replace(/[^a-zA-Z0-9]/g, '').substring(0, 2).toUpperCase();
+        }
+
+        function createCard(station) {
+            const card = document.createElement('div');
+            card.className = 'station-card';
+            card.dataset.name = station.name.toLowerCase();
+            card.dataset.genre = station.genre.toLowerCase();
+            card.dataset.cats = station.cat.join(' ');
+
+            card.innerHTML = `
+                <div class="station-logo" style="background: ${station.color}">${initials(station.name)}</div>
+                <div class="station-info">
+                    <h3>${station.name}</h3>
+                    <p>${station.genre}</p>
+                </div>
+                <button class="play-btn" aria-label="Afspelen">▶</button>
+            `;
+            card.addEventListener('click', () => playStation(station, card));
+            return card;
+        }
+
+        function render() {
+            const grids = {
+                '80s': document.getElementById('grid-80s'),
+                vlaams: document.getElementById('grid-vlaams'),
+                waals: document.getElementById('grid-waals'),
+                rock: document.getElementById('grid-rock'),
+                hits: document.getElementById('grid-hits'),
+            };
+
+            // Clear
+            Object.values(grids).forEach(g => g.innerHTML = '');
+
+            const counts = { '80s': 0, vlaams: 0, waals: 0, rock: 0, hits: 0 };
+            let totalVisible = 0;
+
+            stations.forEach(station => {
+                const matchSearch = !searchTerm ||
+                    station.name.toLowerCase().includes(searchTerm) ||
+                    station.genre.toLowerCase().includes(searchTerm);
+
+                const matchCat = activeCat === 'all' || station.cat.includes(activeCat);
+
+                if (!matchSearch || !matchCat) return;
+
+                // Place in primary section (first matching category that has a section)
+                const primary = station.cat.find(c => grids[c]) || station.cat[0];
+                if (grids[primary]) {
+                    grids[primary].appendChild(createCard(station));
+                    counts[primary]++;
+                    totalVisible++;
+                }
+            });
+
+            // Update counts & section visibility
+            Object.keys(counts).forEach(key => {
+                document.getElementById('count-' + key).textContent = counts[key];
+                const section = document.querySelector(`[data-section="${key}"]`);
+                section.style.display = counts[key] > 0 ? '' : 'none';
+            });
+
+            emptyEl.classList.toggle('show', totalVisible === 0);
+        }
+
+        function playStation(station, card) {
+            if (currentCard) currentCard.classList.remove('active');
+            currentCard = card;
+            card.classList.add('active');
+
+            nowPlaying.textContent = station.name;
+            nowGenre.textContent = station.genre;
+            playerVisual.classList.add('playing');
+            playerVisual.textContent = '🔊';
+
+            player.src = station.url;
+            player.play().catch(err => {
+                console.error('Fout bij afspelen:', err);
+                nowPlaying.textContent = `Kon ${station.name} niet laden`;
+                nowGenre.textContent = 'Probeer opnieuw of kies een andere zender';
+                playerVisual.classList.remove('playing');
+                playerVisual.textContent = '⚠️';
+            });
+        }
+
+        // Tabs
+        document.getElementById('tabs').addEventListener('click', e => {
+            if (!e.target.classList.contains('tab')) return;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+            activeCat = e.target.dataset.cat;
+            render();
+        });
+
+        // Search
+        searchInput.addEventListener('input', () => {
+            searchTerm = searchInput.value.trim().toLowerCase();
+            render();
+        });
+
+        // Player events
+        player.addEventListener('play', () => {
+            playerVisual.classList.add('playing');
+            playerVisual.textContent = '🔊';
+        });
+        player.addEventListener('pause', () => {
+            playerVisual.classList.remove('playing');
+            if (currentCard) playerVisual.textContent = '⏸';
+        });
+
+        // Init
+        render();
+    </script>
+</body>
+</html>
